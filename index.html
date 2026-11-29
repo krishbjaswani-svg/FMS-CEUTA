@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FMS CEUTA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080b14;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:27px;background:linear-gradient(120deg,#151b35,#292e53);border-bottom:3px solid #e8b52d}
+header h1{letter-spacing:4px;font-size:32px}
+header p{color:#b6bfd5;margin-top:8px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:13px;background:#101525}
+nav button{white-space:nowrap;padding:12px 15px;border:0;border-radius:7px;background:#202a42;color:white;cursor:pointer}
+nav button.active{background:#e8b52d;color:black}
+main{max-width:1000px;margin:auto;padding:20px}
+.page{display:none}
+.page.active{display:block}
+h2{color:#f0c64c;margin-bottom:20px}
+h3{margin-bottom:12px}
+.card,.mc{background:#151d30;border:1px solid #293754;border-radius:12px;padding:18px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:13px;margin-bottom:20px}
+.number{font-size:30px;color:#f0c64c;font-weight:bold}
+.small{color:#9baac5;font-size:13px;margin-top:8px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;background:#0c1323;color:white;border:1px solid #344360;border-radius:7px}
+textarea{min-height:110px}
+.action{background:#e8b52d;color:black;border:0;border-radius:7px;padding:12px 16px;font-weight:bold;cursor:pointer;margin:5px 3px 5px 0}
+.secondary{background:#354462;color:white}
+.danger{background:#bd3948;color:white}
+.hidden{display:none!important}
+.stars{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
+.star{font-size:32px;background:none;border:0;cursor:pointer;padding:3px}
+.star.off{filter:grayscale(1);opacity:.25}
+.star:disabled{cursor:default}
+.life-name{font-size:18px;font-weight:bold;margin-bottom:8px}
+.life-card{background:#151d30;border:1px solid #293754;border-radius:12px;padding:18px;margin-bottom:15px}
+.life-card input{font-size:17px;font-weight:bold}
+.match{background:#202b45;padding:15px;margin-bottom:12px;border-radius:8px;border-left:3px solid #e8b52d}
+.round{min-width:220px}
+.bracket{display:flex;gap:18px;overflow-x:auto;padding:15px 0}
+.match div{padding:5px}
+.battle{background:#202b45;border-radius:8px;padding:15px;margin:12px 0;border-left:3px solid #e8b52d}
+.result{color:#f0c64c;margin-top:8px}
+footer{text-align:center;color:#64718c;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>FMS CEUTA</h1>
+<p>La casa del freestyle 🇪🇸</p>
+</header>
+
+<nav>
+<button class="active" onclick="page('inicio',this)">🏠 Inicio</button>
+<button onclick="page('panel',this)">⚙️ Panel MCs</button>
+<button onclick="page('vidas',this)">❤️ Vidas</button>
+<button onclick="page('llaves',this)">🔀 Llaves</button>
+<button onclick="page('batallas',this)">⚔️ Registro de batallas</button>
+</nav>
+
+<main>
+
+<!-- INICIO -->
+<section id="inicio" class="page active">
+<h2>Panel principal</h2>
+<div class="grid">
+<div class="card">
+<h3>MCs del servidor</h3>
+<div class="number" id="homeMC">0</div>
+</div>
+<div class="card">
+<h3>Batallas registradas</h3>
+<div class="number" id="homeBattles">0</div>
+</div>
+<div class="card">
+<h3>Vidas restantes</h3>
+<div class="number" id="homeLives">25</div>
+</div>
+</div>
+<div class="card">
+<h3>Bienvenido a FMS Ceuta</h3>
+<p class="small">Gestiona participantes, vidas, torneos e historial de enfrentamientos.</p>
+</div>
+</section>
+
+<!-- PANEL PRIVADO -->
+<section id="panel" class="page">
+<h2>⚙️ Panel privado de MCs</h2>
+
+<div id="login" class="card">
+<h3>Acceso de administrador</h3>
+<input type="password" id="password" placeholder="Contraseña">
+<button class="action" onclick="login()">Entrar</button>
+<p id="loginError" class="small"></p>
+</div>
+
+<div id="admin" class="hidden">
+<div class="card">
+<h3>Participantes del servidor</h3>
+<p class="small">Un MC por línea. Escribe su nombre y bandera.</p>
+<textarea id="roster" placeholder="Krish 🇪🇸&#10;Marcos 🇪🇸&#10;Trot 🇪🇸"></textarea>
+<button class="action" onclick="saveRoster()">Guardar participantes</button>
+<button class="action secondary" onclick="logout()">Cerrar sesión</button>
+</div>
+<div id="adminList"></div>
+</div>
+</section>
+
+<!-- VIDAS -->
+<section id="vidas" class="page">
+<h2>⭐ Sistema de vidas</h2>
+<p class="small">Tienes cinco participantes. Cambia sus nombres y pulsa las estrellas para quitarlas. Usa Reiniciar para recuperar las cinco.</p>
+<div id="livesList"></div>
+</section>
+
+<!-- LLAVES -->
+<section id="llaves" class="page">
+<h2>🔀 Creador de llaves</h2>
+<div class="card">
+<h3>Participantes</h3>
+<p class="small">Escribe los nombres separados por comas.</p>
+<textarea id="bracketNames" placeholder="Marcos 🇪🇸, Trot 🇪🇸, Krish 🇪🇸, Teito 🇨🇴"></textarea>
+<button class="action" onclick="generateBracket()">GENERAR LLAVES</button>
+<button class="action secondary" onclick="clearBracket()">Borrar</button>
+</div>
+
+<div id="bracketResult" class="hidden">
+<h3>Cuadro del torneo</h3>
+<div id="bracket" class="bracket"></div>
+<div class="card">
+<h3>📋 Texto para copiar</h3>
+<textarea id="output" readonly></textarea>
+<button class="action" onclick="copyBracket()">COPIAR TEXTO</button>
+</div>
+</div>
+</section>
+
+<!-- REGISTRO BATALLAS -->
+<section id="batallas" class="page">
+<h2>⚔️ Registro de batallas</h2>
+
+<div class="card">
+<h3>Registrar enfrentamiento</h3>
+<label>Primer MC</label>
+<select id="fighter1"></select>
+
+<label>Segundo MC</label>
+<select id="fighter2"></select>
+
+<label>Ganador</label>
+<select id="winner"></select>
+
+<button class="action" onclick="registerBattle()">REGISTRAR BATALLA</button>
+</div>
+
+<div class="card">
+<h3>Consultar enfrentamientos</h3>
+<p class="small">Selecciona dos MCs para consultar su historial.</p>
+
+<select id="query1" onchange="showHeadToHead()"></select>
+<select id="query2" onchange="showHeadToHead()"></select>
+
+<div id="headToHead"></div>
+</div>
+
+<div class="card">
+<h3>📜 Historial general</h3>
+<div id="battleHistory"></div>
+</div>
+</section>
+
+</main>
+
+<footer>FMS CEUTA ©️ 2026</footer>
+
+<script>
+
+// CONFIGURACIÓN
+const ADMIN_PASSWORD="1234";
+
+let mcs=JSON.parse(localStorage.getItem("ceuta_mcs"))||[];
+let battles=JSON.parse(localStorage.getItem("ceuta_battles"))||[];
+let bracket=JSON.parse(localStorage.getItem("ceuta_bracket"))||"";
+
+// CINCO ESPACIOS DE VIDAS
+const defaultSlots=Array.from({length:5},(_,i)=>({
+name:"MC"+(i+1),
+stars:5
+}));
+
+let lifeSlots=JSON.parse(localStorage.getItem("ceuta_life_slots"))||defaultSlots;
+
+lifeSlots=Array.from({length:5},(_,i)=>{
+const slot=lifeSlots[i]||defaultSlots[i];
+return {
+name:slot.name||"MC"+(i+1),
+stars:Math.max(0,Math.min(5,Number(slot.stars??5)))
+};
+});
+
+// GUARDAR DATOS
+function saveData(){
+localStorage.setItem("ceuta_mcs",JSON.stringify(mcs));
+localStorage.setItem("ceuta_battles",JSON.stringify(battles));
+localStorage.setItem("ceuta_bracket",JSON.stringify(bracket));
+localStorage.setItem("ceuta_life_slots",JSON.stringify(lifeSlots));
+refresh();
+}
+
+// NAVEGACIÓN
+function page(id,button){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+button.classList.add("active");
+}
+
+// ADMINISTRADOR
+function login(){
+if(document.getElementById("password").value===ADMIN_PASSWORD){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("admin").classList.remove("hidden");
+document.getElementById("roster").value=mcs.map(m=>m.name).join("\n");
+document.getElementById("loginError").textContent="";
+}else{
+document.getElementById("loginError").textContent="Contraseña incorrecta.";
+}
+}
+
+function logout(){
+document.getElementById("admin").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+document.getElementById("password").value="";
+}
+
+function saveRoster(){
+const names=document.getElementById("roster").value.split("\n").map(x=>x.trim()).filter(Boolean);
+const updated=[];
+const seen=new Set();
+
+for(const line of names){
+const key=line.toLowerCase();
+if(seen.has(key))continue;
+seen.add(key);
+
+const old=mcs.find(m=>m.name.toLowerCase()===key);
+
+updated.push(old||{
+id:Date.now()+Math.random(),
+name:line,
+lives:5
+});
+}
+
+if(!names.length&&!confirm("¿Eliminar todos los participantes?"))return;
+
+const removed=mcs.filter(m=>!updated.some(n=>n.id===m.id));
+if(removed.length){
+const removedIds=removed.map(m=>m.id);
+battles=battles.filter(b=>!removedIds.includes(b.f1)&&!removedIds.includes(b.f2));
+}
+
+mcs=updated;
+saveData();
+alert("Participantes guardados.");
+}
+
+function renderAdmin(){
+const box=document.getElementById("adminList");
+box.innerHTML="";
+mcs.forEach(mc=>{
+const card=document.createElement("div");
+card.className="mc";
+const name=document.createElement("h3");
+name.textContent=mc.name;
+card.appendChild(name);
+box.appendChild(card);
+});
+}
+
+// SISTEMA DE CINCO VIDAS
+function changeSlotName(index,value){
+lifeSlots[index].name=value;
+localStorage.setItem("ceuta_life_slots",JSON.stringify(lifeSlots));
+}
+
+function removeStar(index){
+if(lifeSlots[index].stars<=0)return;
+
+lifeSlots[index].stars--;
+localStorage.setItem("ceuta_life_slots",JSON.stringify(lifeSlots));
+renderLives();
+renderHome();
+}
+
+function resetStars(index){
+lifeSlots[index].stars=5;
+localStorage.setItem("ceuta_life_slots",JSON.stringify(lifeSlots));
+renderLives();
+renderHome();
+}
+
+function renderLives(){
+const box=document.getElementById("livesList");
+box.innerHTML="";
+
+lifeSlots.forEach((slot,index)=>{
+const card=document.createElement("div");
+card.className="life-card";
+
+const title=document.createElement("p");
+title.className="life-name";
+title.textContent="PARTICIPANTE "+(index+1);
+
+const nameInput=document.createElement("input");
+nameInput.type="text";
+nameInput.value=slot.name;
+nameInput.placeholder="Nombre del MC";
+nameInput.oninput=()=>changeSlotName(index,nameInput.value);
+
+const stars=document.createElement("div");
+stars.className="stars";
+
+for(let i=0;i<5;i++){
+const button=document.createElement("button");
+button.className="star"+(i>=slot.stars?" off":"");
+button.textContent="⭐";
+button.title=i<slot.stars?"Quitar estrella":"Estrella perdida";
+button.disabled=i>=slot.stars;
+button.onclick=()=>removeStar(index);
+stars.appendChild(button);
+}
+
+const count=document.createElement("p");
+count.className="small";
+count.textContent=slot.stars+" de 5 vidas restantes";
+
+const reset=document.createElement("button");
+reset.className="action secondary";
+reset.textContent="↻ REINICIAR";
+reset.onclick=()=>resetStars(index);
+
+card.append(title,nameInput,stars,count,reset);
+box.appendChild(card);
+});
+}
+
+// SELECTORES DE BATALLAS
+function updateSelectors(){
+["fighter1","fighter2","winner","query1","query2"].forEach(id=>{
+const select=document.getElementById(id);
+const previous=select.value;
+select.innerHTML="";
+
+const placeholder=document.createElement("option");
+placeholder.value="";
+placeholder.textContent="Seleccionar MC";
+select.appendChild(placeholder);
+
+mcs.forEach(mc=>{
+const option=document.createElement("option");
+option.value=mc.id;
+option.textContent=mc.name;
+select.appendChild(option);
+});
+
+if([...select.options].some(o=>o.value===previous)){
+select.value=previous;
+}
+});
+}
+
+// REGISTRAR BATALLA
+function registerBattle(){
+const f1=Number(document.getElementById("fighter1").value);
+const f2=Number(document.getElementById("fighter2").value);
+const winner=Number(document.getElementById("winner").value);
+
+if(!f1||!f2||!winner||f1===f2){
+alert("Selecciona dos MCs diferentes y un ganador.");
+return;
+}
+
+if(winner!==f1&&winner!==f2){
+alert("El ganador debe ser uno de los dos participantes.");
+return;
+}
+
+battles.unshift({
+id:Date.now()+Math.random(),
+f1,
+f2,
+winner,
+date:new Date().toLocaleDateString("es-ES")
+});
+
+saveData();
+
+document.getElementById("fighter1").value="";
+document.getElementById("fighter2").value="";
+document.getElementById("winner").value="";
+
+alert("¡Batalla registrada correctamente!");
+}
+
+// CONSULTAR ENFRENTAMIENTOS
+function showHeadToHead(){
+const id1=Number(document.getElementById("query1").value);
+const id2=Number(document.getElementById("query2").value);
+const box=document.getElementById("headToHead");
+box.innerHTML="";
+
+if(!id1||!id2)return;
+if(id1===id2){
+box.textContent="Selecciona dos MCs diferentes.";
+return;
+}
+
+const mc1=mcs.find(m=>m.id===id1);
+const mc2=mcs.find(m=>m.id===id2);
+if(!mc1||!mc2)return;
+
+const matches=battles.filter(b=>
+(b.f1===id1&&b.f2===id2)||(b.f1===id2&&b.f2===id1)
+);
+
+const wins1=matches.filter(b=>b.winner===id1).length;
+const wins2=matches.filter(b=>b.winner===id2).length;
+
+const summary=document.createElement("div");
+summary.className="card";
+
+const title=document.createElement("h3");
+title.textContent=mc1.name+" VS "+mc2.name;
+
+const count=document.createElement("p");
+count.textContent="Enfrentamientos totales: "+matches.length;
+
+const result=document.createElement("p");
+result.className="result";
+result.textContent=mc1.name+": "+wins1+" victorias | "+mc2.name+": "+wins2+" victorias";
+
+summary.append(title,count,result);
+box.appendChild(summary);
+
+if(!matches.length){
+const empty=document.createElement("p");
+empty.className="small";
+empty.textContent="Todavía no se han enfrentado.";
+box.appendChild(empty);
+return;
+}
+
+matches.forEach((b,index)=>{
+const winner=mcs.find(m=>m.id===b.winner);
+const card=document.createElement("div");
+card.className="battle";
+const title=document.createElement("strong");
+title.textContent="Enfrentamiento "+(index+1);
+const winnerText=document.createElement("p");
+winnerText.textContent="Ganador: "+(winner?winner.name:"Desconocido");
+const date=document.createElement("p");
+date.className="small";
+date.textContent=b.date;
+card.append(title,winnerText,date);
+box.appendChild(card);
+});
+}
+
+// HISTORIAL GENERAL
+function renderHistory(){
+const box=document.getElementById("battleHistory");
+box.innerHTML="";
+
+if(!battles.length){
+box.textContent="Todavía no hay batallas registradas.";
+return;
+}
+
+battles.forEach((b,index)=>{
+const mc1=mcs.find(m=>m.id===b.f1);
+const mc2=mcs.find(m=>m.id===b.f2);
+const winner=mcs.find(m=>m.id===b.winner);
+if(!mc1||!mc2||!winner)return;
+
+const card=document.createElement("div");
+card.className="battle";
+
+const title=document.createElement("strong");
+title.textContent=mc1.name+" VS "+mc2.name;
+
+const result=document.createElement("p");
+result.className="result";
+result.textContent="Ganador: "+winner.name;
+
+const date=document.createElement("p");
+date.className="small";
+date.textContent=b.date;
+
+card.append(title,result,date);
+box.appendChild(card);
+});
+}
+
+// GENERADOR DE LLAVES
+function generateBracket(){
+let names=document.getElementById("bracketNames").value.split(",").map(x=>x.trim()).filter(Boolean);
+
+if(names.length<2){
+alert("Necesitas al menos dos participantes.");
+return;
+}
+if(names.length>8){
+alert("Máximo 8 participantes.");
+return;
+}
+if(names.length!==new Set(names.map(x=>x.toLowerCase())).size){
+alert("No repitas participantes.");
+return;
+}
+
+for(let i=names.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[names[i],names[j]]=[names[j],names[i]];
+}
+
+let quarter=[];
+for(let i=0;i<8;i+=2){
+if(i+1<names.length)quarter.push([names[i],names[i+1]]);
+else if(i<names.length)quarter.push([names[i],"PASE AUTOMÁTICO"]);
+else quarter.push(["________________","________________"]);
+}
+
+bracket={
+quarter,
+semi:[
+["________________","________________"],
+["________________","________________"]
+],
+final:[
+["________________","________________"]
+]
+};
+
+saveData();
+}
+
+function renderBracket(){
+const box=document.getElementById("bracket");
+const result=document.getElementById("bracketResult");
+
+if(!bracket||!bracket.quarter){
+result.classList.add("hidden");
+return;
+}
+
+result.classList.remove("hidden");
+box.innerHTML="";
+
+[
+["CUARTOS DE FINAL",bracket.quarter],
+["SEMIFINALES",bracket.semi],
+["FINAL",bracket.final]
+].forEach(([title,matches])=>{
+const column=document.createElement("div");
+column.className="round";
+
+const heading=document.createElement("h3");
+heading.textContent=title;
+column.appendChild(heading);
+
+matches.forEach((match,i)=>{
+const card=document.createElement("div");
+card.className="match";
+const number=document.createElement("p");
+number.className="small";
+number.textContent="BATALLA "+(i+1);
+
+const p1=document.createElement("div");
+p1.textContent=match[0];
+const vs=document.createElement("div");
+vs.textContent="VS";
+const p2=document.createElement("div");
+p2.textContent=match[1];
+
+card.append(number,p1,vs,p2);
+column.appendChild(card);
+});
+
+box.appendChild(column);
+});
+
+renderText();
+}
+
+function renderText(){
+const q=bracket.quarter;
+const s=bracket.semi;
+const f=bracket.final;
+
+let text="🏆 FMS CEUTA – CUADRO DEL TORNEO\n\n";
+text+="⚔️ CUARTOS DE FINAL\n\n";
+
+q.forEach((m,i)=>{
+text+="Batalla "+(i+1)+": "+m[0]+" VS "+m[1]+"\n";
+});
+
+text+="\n🔥 SEMIFINALES\n\n";
+s.forEach((m,i)=>{
+text+="Semifinal "+(i+1)+":\n"+m[0]+" VS "+m[1]+"\n\n";
+});
+
+text+="🏆 FINAL\n\n"+f[0][0]+" VS "+f[0][1]+"\n";
+text+="\n👑 GANADOR: __________________";
+
+document.getElementById("output").value=text;
+}
+
+async function copyBracket(){
+const output=document.getElementById("output");
+try{
+await navigator.clipboard.writeText(output.value);
+alert("¡Llaves copiadas!");
+}catch(e){
+output.focus();
+output.select();
+const ok=document.execCommand("copy");
+alert(ok?"¡Llaves copiadas!":"Selecciona el texto y cópialo.");
+}
+}
+
+function clearBracket(){
+if(!confirm("¿Borrar las llaves?"))return;
+bracket="";
+saveData();
+document.getElementById("bracketNames").value="";
+}
+
+// INICIO
+function renderHome(){
+document.getElementById("homeMC").textContent=mcs.length;
+document.getElementById("homeBattles").textContent=battles.length;
+document.getElementById("homeLives").textContent=
+lifeSlots.reduce((sum,slot)=>sum+slot.stars,0);
+}
+
+// ACTUALIZAR
+function refresh(){
+renderAdmin();
+renderLives();
+renderBracket();
+renderHistory();
+renderHome();
+updateSelectors();
+}
+
+refresh();
+
+</script>
+</body>
+</html>
